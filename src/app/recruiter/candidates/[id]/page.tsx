@@ -315,6 +315,11 @@ export default async function CandidateDetailPage({ params, searchParams }: Page
                             Compare to job
                           </Link>
                         )}
+                        {isAdmin(user.roles) && a.stage === "offer" && a.status === "active" && (
+                          <Link href={`/recruiter/offers/new?application=${a.id}`} className="text-xs text-brand hover:underline">
+                            Send offer letter to sign
+                          </Link>
+                        )}
                         {isAdmin(user.roles) && (a.stage === "offer" || a.stage === "placed") && (
                           <Link href={`/recruiter/finance/placements/new?application=${a.id}`} className="text-xs text-brand hover:underline">
                             Record placement

@@ -14,6 +14,7 @@ import {
 import { OnboardingChecklist } from "@/components/contracts/onboarding";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { requireRole } from "@/lib/auth/session";
 import { fullName } from "@/lib/candidates/format";
 import { idSchema } from "@/lib/candidates/validation";
@@ -31,6 +32,9 @@ import {
   TIMESHEET_STATUS,
 } from "@/lib/contracts/validation";
 import { INVOICE_STATUS, usd } from "@/lib/finance/validation";
+import { formatStamp } from "@/lib/offers/email";
+import { getLatestOfferFor } from "@/lib/offers/queries";
+import { effectiveStatus, OFFER_STATUS } from "@/lib/offers/templates";
 
 export const metadata: Metadata = { title: "Assignment" };
 
@@ -52,7 +56,7 @@ export default async function AssignmentPage({ params }: PageProps<"/recruiter/c
   const { id } = await params;
   await requireRole(["admin"], `/recruiter/contracts/${id}`);
   if (!idSchema.safeParse(id).success) notFound();
-  const [detail, options] = await Promise.all([getAssignment(id), getAssignmentOptions()]);
+  const [detail, options, offer] = await Promise.all([getAssignment(id), getAssignmentOptions(), getLatestOfferFor({ assignmentId: id })]);
   if (!detail) notFound();
 
   const { assignment: a, onboarding, timesheets, totals } = detail;
@@ -121,6 +125,33 @@ export default async function AssignmentPage({ params }: PageProps<"/recruiter/c
         </div>
       )}
       <WarningList warnings={warnings} />
+
+      <Panel
+        id="offer"
+        title="Offer & agreement"
+        description="Generate the contractor offer and agreement from these terms and send it for e-signature. Signing ticks “Offer sent” and “Contract signed” below."
+      >
+        {offer ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <Badge variant="outline">{labelOf(OFFER_STATUS, effectiveStatus(offer.status, offer.expires_at))}</Badge>
+            <Link href={`/recruiter/offers/${offer.id}`} className="font-medium text-brand hover:underline">
+              {offer.title}
+            </Link>
+            <span className="text-muted-foreground">
+              {offer.signed_at ? `signed by ${offer.signer_name} on ${formatStamp(offer.signed_at)}` : `sent ${formatStamp(offer.issued_at)}`}
+            </span>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nothing sent yet.</p>
+        )}
+        {editable && (!offer || ["declined", "withdrawn", "expired"].includes(effectiveStatus(offer.status, offer.expires_at))) && (
+          <div>
+            <Button asChild className="rounded-full">
+              <Link href={`/recruiter/offers/new?assignment=${a.id}`}>{offer ? "Send a new offer & agreement" : "Generate & send for signature"}</Link>
+            </Button>
+          </div>
+        )}
+      </Panel>
 
       <Panel
         id="onboarding"

@@ -48,6 +48,18 @@ not needed; never type SSNs or bank numbers there), enter each week's hours and 
 invoice approved weeks, and record what your payroll provider did. Watch the **cash exposure** figure — it's
 money you've committed to workers that clients haven't paid yet.
 
+## Offer letters and agreements (e-signing)
+
+Under **Offers**. Contractors: open the assignment → **Offer & agreement** → **Generate & send for signature**.
+Direct hire: on the candidate, next to an application at the Offer stage → **Send offer letter to sign**. Check the
+terms, read the generated text (edit it if needed), type your name and title as CoreTech's signer and send. The
+candidate gets an email with a personal link; they type their name and click **Accept and sign** (or decline).
+You get an email at info@ when they respond, and the record shows when it was opened and signed. Contractor
+signatures tick “Offer sent” and “Contract signed” on the onboarding checklist; for direct hire, click **Record the
+placement** on the signed offer. Made a mistake? **Withdraw** it (the link stops working) and send a new one. If
+email isn't set up, copy the link shown after sending — it's shown only once. Have your attorney approve the
+template wording before the first real use.
+
 ## Requests that need an admin
 
 - **Privacy requests** (`/admin/privacy`): a candidate asked for a copy, correction, deletion, or no contact.

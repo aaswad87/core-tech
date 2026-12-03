@@ -199,6 +199,37 @@ Safeguards:
   reference). This records what your provider did; it doesn't pay anyone.
 - Clients see hours and billing only — never pay rates, burden or margin. Recruiters see none of this.
 
+## Offer letters and agreements with e-signing (`/recruiter/offers`, administrators)
+
+Generate a document, check it, send it, and the candidate signs from an emailed link — no account or outside
+e-signature service needed.
+
+- **Contractor offer + agreement** — from a contract assignment (“Offer & agreement” panel). Filled in from the
+  assignment: worker, role, client, dates, **pay** rate, overtime, pay frequency and the W-2 / 1099 / corp-to-corp
+  wording. The bill rate, burden and margin never appear. When it is sent, the onboarding step **Offer sent** is
+  ticked; when the worker signs, **Contract signed** is ticked (with the signer and date).
+- **Direct-hire offer letter** — from a candidate’s application at the **Offer** stage (“Send offer letter to
+  sign”). An offer summary presented on the employer’s behalf (salary, start date, benefits, conditions); it says
+  the employer, not CoreTech, is the employer. When it is signed, **Record the placement** opens with the
+  acceptance date, start date and salary filled in. Signing never moves the pipeline or creates a placement by
+  itself.
+- **Flow**: terms → generated text (editable) → the administrator signs for CoreTech (name + title) and sends.
+  Sending freezes the text. The candidate gets “Please review and sign” with a personal link (`/sign/<token>`,
+  1–60 days, default 14), types their full legal name, ticks the e-sign consent and clicks **Accept and sign** — or
+  declines with a reason. They get the signed copy by email and can print / save it as a PDF from the link;
+  CoreTech’s inbox (info@) gets a notice either way. If email isn’t configured, the administrator copies the link
+  (shown once) and sends it.
+- **Evidence kept**: the exact text and its SHA-256 fingerprint, typed name, consent, time, IP address and browser
+  (as seen by the app server), when it was first opened, and every email attempt.
+- **Security**: the link’s token is 256 random bits; only its SHA-256 is stored and administrators can’t read it.
+  The public page runs on the server with the secret key and calls service-role-only functions
+  (`offer_for_signing`, `sign_offer_document`, `decline_offer_document`); anonymous visitors can call none of
+  them. Signing is refused if the link expired, was withdrawn or already used, or if the text changed after it was
+  shown. Sign pages are `noindex` and send no referrer.
+
+> **Have an attorney review the templates** (`src/lib/offers/templates.ts`) and any edits before sending them to
+> real candidates. They are plain-language starting drafts, not legal advice.
+
 ## Direct-hire finance (`/recruiter/finance`, administrators)
 
 - **Placements**: when a candidate reaches Offer or Placed, record the placement (offer accepted date, start

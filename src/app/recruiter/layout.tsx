@@ -55,6 +55,11 @@ export default async function RecruiterLayout({ children }: { children: React.Re
                 Contracts
               </NavLink>
             )}
+            {isAdmin(user.roles) && (
+              <NavLink href="/recruiter/offers" className={linkClass} activeClassName="border-brand text-ink">
+                Offers
+              </NavLink>
+            )}
             <NavLink href="/recruiter/commissions" className={linkClass} activeClassName="border-brand text-ink">
               Commissions
             </NavLink>
