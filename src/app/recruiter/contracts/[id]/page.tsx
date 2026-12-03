@@ -11,11 +11,13 @@ import {
   TimesheetForm,
   WarningList,
 } from "@/components/contracts/forms";
+import { OnboardingChecklist } from "@/components/contracts/onboarding";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/lib/auth/session";
 import { fullName } from "@/lib/candidates/format";
 import { idSchema } from "@/lib/candidates/validation";
+import { onboardingSummary } from "@/lib/contracts/onboarding";
 import { getAssignment, getAssignmentOptions } from "@/lib/contracts/queries";
 import {
   ASSIGNMENT_STATUS,
@@ -53,8 +55,9 @@ export default async function AssignmentPage({ params }: PageProps<"/recruiter/c
   const [detail, options] = await Promise.all([getAssignment(id), getAssignmentOptions()]);
   if (!detail) notFound();
 
-  const { assignment: a, timesheets, totals } = detail;
+  const { assignment: a, onboarding, timesheets, totals } = detail;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+  const checklist = onboardingSummary(onboarding, today);
   const editable = a.status === "pending" || a.status === "active";
   const canLog = a.status === "active" || a.status === "ended";
   const approvedWeeks = new Set(timesheets.filter((t) => t.status === "approved").map((t) => t.week_start));
@@ -86,7 +89,12 @@ export default async function AssignmentPage({ params }: PageProps<"/recruiter/c
           {a.companies?.name} · {labelOf(EMPLOYMENT_MODELS, a.employment_model)} · {a.start_date}
           {a.end_date ? ` to ${a.end_date}` : " (no end date)"}
         </p>
-        <div className="mt-3">
+        <div className="mt-3 grid gap-2">
+          {a.status === "pending" && !checklist.ready && (
+            <p className="text-sm text-muted-foreground">
+              Onboarding {checklist.finished} of {checklist.total} done. The assignment can start once every item is done or marked not needed.
+            </p>
+          )}
           <AssignmentStatusButtons assignmentId={a.id} status={a.status} />
         </div>
       </div>
@@ -113,6 +121,22 @@ export default async function AssignmentPage({ params }: PageProps<"/recruiter/c
         </div>
       )}
       <WarningList warnings={warnings} />
+
+      <Panel
+        id="onboarding"
+        title={`Onboarding checklist · ${checklist.finished} of ${checklist.total} done`}
+        description="Track each step here; keep SSNs, bank details and ID documents only in the payroll provider. Overdue and due-soon items are flagged."
+      >
+        <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-surface">
+          <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-teal" style={{ width: `${checklist.total ? (checklist.finished / checklist.total) * 100 : 0}%` }} />
+        </div>
+        {(checklist.overdue > 0 || checklist.dueSoon > 0) && (
+          <p className="text-sm font-medium text-amber-900">
+            {[checklist.overdue > 0 && `${checklist.overdue} overdue`, checklist.dueSoon > 0 && `${checklist.dueSoon} due in the next 3 days`].filter(Boolean).join(" · ")}
+          </p>
+        )}
+        <OnboardingChecklist items={onboarding} assignmentId={a.id} today={today} locked={a.status === "cancelled"} />
+      </Panel>
 
       <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="grid content-start gap-6">

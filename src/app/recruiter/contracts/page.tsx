@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireRole } from "@/lib/auth/session";
-import { getContractOverview } from "@/lib/contracts/queries";
+import { onboardingSummary } from "@/lib/contracts/onboarding";
+import { getContractOverview, getOpenOnboarding } from "@/lib/contracts/queries";
 import { ASSIGNMENT_STATUS, assignmentWarnings, exposureWarning, labelOf, NOT_PAYROLL_NOTICE } from "@/lib/contracts/validation";
 import { usd } from "@/lib/finance/validation";
 
@@ -17,7 +18,10 @@ export const metadata: Metadata = { title: "Contract staffing" };
 
 export default async function ContractsPage() {
   await requireRole(["admin"], "/recruiter/contracts");
-  const { rows, error } = await getContractOverview();
+  const [{ rows, error }, onboardingItems] = await Promise.all([getContractOverview(), getOpenOnboarding()]);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+  const onboardingFor = (id: string) => onboardingSummary(onboardingItems.filter((i) => i.assignment_id === id), today);
+  const allOnboarding = onboardingSummary(onboardingItems, today);
   const sum = (k: "billing" | "gross_pay" | "spread" | "est_burden" | "net_margin" | "uninvoiced_billing" | "exposure") => rows.reduce((s, r) => s + r[k], 0);
   const totalExposure = exposureWarning(sum("exposure"), sum("billing"));
   const waiting = rows.reduce((s, r) => s + r.pending_approval, 0);
@@ -39,6 +43,12 @@ export default async function ContractsPage() {
         <AlertTitle>Not a payroll system</AlertTitle>
         <AlertDescription className="text-amber-950">{NOT_PAYROLL_NOTICE}</AlertDescription>
       </Alert>
+
+      {(allOnboarding.overdue > 0 || allOnboarding.dueSoon > 0) && (
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+          Onboarding reminders: {[allOnboarding.overdue > 0 && `${allOnboarding.overdue} checklist item${allOnboarding.overdue === 1 ? "" : "s"} overdue`, allOnboarding.dueSoon > 0 && `${allOnboarding.dueSoon} due in the next 3 days`].filter(Boolean).join(" · ")}. Open the assignment to update them.
+        </p>
+      )}
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">The contract totals couldn&apos;t be loaded. Please refresh the page.</p>
@@ -115,6 +125,14 @@ export default async function ContractsPage() {
                         </p>
                       </div>
                       <div className="flex items-center gap-2 text-sm">
+                        {r.status === "pending" && (() => {
+                          const o = onboardingFor(r.assignment_id);
+                          return o.total > 0 ? (
+                            <Badge variant={o.overdue > 0 ? "destructive" : "outline"}>
+                              Onboarding {o.finished}/{o.total}{o.overdue > 0 ? ` · ${o.overdue} overdue` : ""}
+                            </Badge>
+                          ) : null;
+                        })()}
                         {r.pending_approval > 0 && <Badge variant="outline">{r.pending_approval} awaiting approval</Badge>}
                         <span className="tabular-nums">{usd(r.billing)} billed</span>
                         <Badge variant={r.status === "active" ? "secondary" : "outline"}>{labelOf(ASSIGNMENT_STATUS, r.status)}</Badge>

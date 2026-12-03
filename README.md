@@ -181,6 +181,12 @@ Safeguards:
   multipliers, an *estimated* employer burden %, the client's payment terms and how often the worker is paid,
   and the engagement model (W-2 via a payroll provider, corp-to-corp, 1099). The form shows spread, burden and
   net margin per hour as you type, plus warnings for losing or thin margins, the cash-flow gap and 1099 risk.
+- **Onboarding checklist**: every assignment gets seven steps — offer sent, contract signed, I-9 (W-2 only;
+  starts as not needed for 1099 / corp-to-corp), tax form, direct deposit, background check, start date confirmed —
+  each with a status, a due date (set from the start date), where the paperwork lives and a short note. Overdue and
+  due-soon items are flagged on the assignment and on the contracts list. **An assignment can only be marked active
+  once every item is done or not needed.** Record status only: SSNs, bank details and ID scans stay in the payroll
+  provider (the database rejects SSN-shaped values and long digit runs).
 - **Timesheets**: enter each week's regular and overtime hours and send it for approval. The client approves or
   sends it back in the employer portal (**Timesheets** tab), or you record an approval they gave by email (a note
   is required). Rates are copied onto each week, so later rate changes don't rewrite history.

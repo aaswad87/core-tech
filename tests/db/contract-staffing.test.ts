@@ -36,6 +36,12 @@ async function saveAssignment(q: Query, id: string | null, overrides: Partial<{ 
   return row.id as string;
 }
 
+/** Marks every checklist item done so the assignment can start. */
+async function completeChecklist(q: Query, assignmentId: string) {
+  const items = await q("select id from public.contractor_onboarding_items where assignment_id = $1", [assignmentId]);
+  for (const i of items) await q("select public.update_onboarding_item($1, 'done', null, 'Gusto', null)", [i.id]);
+}
+
 beforeAll(async () => {
   db = await createTestDb();
   [{ id: org }] = (await db.admin("select id from public.organizations where is_default")) as { id: string }[];
@@ -70,6 +76,8 @@ describe("assignments", () => {
     await db.asUser(admin, async (q) => {
       assignment = await saveAssignment(q, null);
       await expect(q("select public.save_timesheet($1, $2::date, 40, 0, null, true)", [assignment, monday(1)])).rejects.toThrow(/active/);
+      await expect(q("select public.set_assignment_status($1, 'active')", [assignment])).rejects.toThrow(/onboarding checklist/);
+      await completeChecklist(q, assignment);
       await q("select public.set_assignment_status($1, 'active')", [assignment]);
       await expect(q("select public.set_assignment_status($1, 'pending')", [assignment])).rejects.toThrow(/can't move/);
     });
@@ -208,6 +216,81 @@ describe("payroll status is tracking only", () => {
     }
     await db.asAnon(async (q) => {
       await expect(q("select id from public.timesheets")).rejects.toThrow(/permission denied/);
+    });
+  });
+});
+
+describe("contractor onboarding checklist", () => {
+  let fresh: string;
+  const items = (q: Query, id: string) =>
+    q("select id, item_key, status, due_date::text as due from public.contractor_onboarding_items where assignment_id = $1 order by sort_order", [id]);
+
+  it("is created for every new assignment, with due dates before the start", async () => {
+    await db.asUser(admin, async (q) => {
+      fresh = await saveAssignment(q, null);
+      const rows = await items(q, fresh);
+      expect(rows.map((r) => r.item_key)).toEqual([
+        "offer_sent", "contract_signed", "i9_verified", "tax_form", "direct_deposit", "background_check", "start_confirmed",
+      ]);
+      expect(rows.every((r) => r.status === "not_started")).toBe(true);
+      const due = (key: string) => String(rows.find((r) => r.item_key === key)!.due);
+      expect(due("offer_sent") < due("start_confirmed")).toBe(true);
+    });
+  });
+
+  it("starts the I-9 as not needed for 1099 and corp-to-corp contractors", async () => {
+    await db.asUser(admin, async (q) => {
+      const [{ id }] = await q(
+        `select public.save_assignment(null, $1, $2, null, 'Cabling Lead', '1099', $3::date, null, 60, 40, 1.5, 1.5, 10, 30, 'weekly', null) as id`,
+        [worker, companyA, monday(2)],
+      );
+      const rows = await items(q, id as string);
+      expect(rows.find((r) => r.item_key === "i9_verified")!.status).toBe("not_needed");
+    });
+  });
+
+  it("blocks the start until every item is done or not needed", async () => {
+    await db.asUser(admin, async (q) => {
+      const rows = await items(q, fresh);
+      for (const r of rows.slice(0, -1)) await q("select public.update_onboarding_item($1, 'done', null, 'Gusto', 'Done in Gusto')", [r.id]);
+      await expect(q("select public.set_assignment_status($1, 'active')", [fresh])).rejects.toThrow(/1 item still open/);
+      await q("select public.update_onboarding_item($1, 'not_needed', null, null, null)", [rows.at(-1)!.id]);
+      await q("select public.set_assignment_status($1, 'active')", [fresh]);
+    });
+  });
+
+  it("stamps who finished an item and clears it when reopened", async () => {
+    await db.asUser(admin, async (q) => {
+      const [first] = await items(q, fresh);
+      const [done] = await q("select completed_at, completed_by from public.contractor_onboarding_items where id = $1", [first.id]);
+      expect(done.completed_at).not.toBeNull();
+      expect(done.completed_by).toBe(admin);
+      await q("select public.update_onboarding_item($1, 'in_progress', null, null, null)", [first.id]);
+      const [open] = await q("select completed_at from public.contractor_onboarding_items where id = $1", [first.id]);
+      expect(open.completed_at).toBeNull();
+    });
+  });
+
+  it("refuses SSNs and bank-number-length digits in the notes", async () => {
+    await db.asUser(admin, async (q) => {
+      const [first] = await items(q, fresh);
+      await expect(q("select public.update_onboarding_item($1, 'done', null, null, 'SSN 123-45-6789')", [first.id])).rejects.toThrow();
+      await expect(q("select public.update_onboarding_item($1, 'done', null, 'Account 021000021', null)", [first.id])).rejects.toThrow();
+      await q("select public.update_onboarding_item($1, 'done', null, 'Gusto', 'I-9 done Dec 5, 2026')", [first.id]);
+    });
+  });
+
+  it("is admin-only: hidden from and closed to everyone else", async () => {
+    const [{ id: itemId }] = await db.admin("select id from public.contractor_onboarding_items limit 1");
+    for (const user of [recruiter, employerA, workerUser]) {
+      await db.asUser(user, async (q) => {
+        expect(await q("select id from public.contractor_onboarding_items")).toHaveLength(0);
+        await expect(q("select public.update_onboarding_item($1, 'done', null, null, null)", [itemId])).rejects.toThrow(/Only administrators/);
+        await expect(q("update public.contractor_onboarding_items set status = 'done'")).rejects.toThrow(/permission denied/);
+      });
+    }
+    await db.asAnon(async (q) => {
+      await expect(q("select id from public.contractor_onboarding_items")).rejects.toThrow(/permission denied/);
     });
   });
 });

@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { isAdmin } from "@/lib/auth/roles";
 import { getSessionUser } from "@/lib/auth/session";
+import { onboardingItemSchema } from "@/lib/contracts/onboarding";
 import { assignmentSchema, reviewSchema, timesheetSchema } from "@/lib/contracts/validation";
 import { type FormState, formString } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
@@ -82,6 +83,28 @@ export async function setAssignmentStatus(_prev: FormState, formData: FormData):
   if (error) return { status: "error", message: dbMessage(error, "The status could not be changed.") };
   refresh(id);
   return { status: "success", message: "Status updated." };
+}
+
+export async function updateOnboardingItem(_prev: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await adminClient();
+  if (!supabase) return NOT_ADMIN;
+  const values = read(formData, ["itemId", "assignmentId", "status", "dueDate", "storedIn", "reference"] as const);
+  const parsed = onboardingItemSchema.safeParse(values);
+  if (!parsed.success) return { status: "error", message: Object.values(toFieldErrors(parsed.error))[0] ?? "Check the form.", fieldErrors: toFieldErrors(parsed.error), values };
+  const d = parsed.data;
+  const { error } = await supabase.rpc("update_onboarding_item", {
+    p_item_id: d.itemId,
+    p_status: d.status,
+    p_due_date: d.dueDate ?? null,
+    p_stored_in: d.storedIn ?? null,
+    p_reference: d.reference ?? null,
+  });
+  if (error) {
+    const message = error.code === "23514" ? "Don't record SSNs or bank numbers here — keep them in the payroll provider." : dbMessage(error, "The checklist item could not be saved.");
+    return { status: "error", message, values };
+  }
+  refresh(d.assignmentId);
+  return { status: "success", message: "Saved." };
 }
 
 export async function saveTimesheet(_prev: FormState, formData: FormData): Promise<FormState> {

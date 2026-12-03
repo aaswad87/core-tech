@@ -1,6 +1,17 @@
 import "server-only";
 
+import type { OnboardingItem } from "@/lib/contracts/onboarding";
 import { createClient } from "@/lib/supabase/server";
+
+/** Open checklist items for pending assignments, for the reminders on the contracts list. */
+export async function getOpenOnboarding() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("contractor_onboarding_items")
+    .select("assignment_id, status, due_date, contract_assignments!inner(status)")
+    .eq("contract_assignments.status", "pending");
+  return (data ?? []) as unknown as { assignment_id: string; status: string; due_date: string | null }[];
+}
 
 export type ContractOverviewRow = {
   assignment_id: string;
@@ -96,16 +107,22 @@ export async function getAssignment(id: string) {
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
-  const [timesheets, overview] = await Promise.all([
+  const [timesheets, overview, onboarding] = await Promise.all([
     supabase
       .from("timesheets")
       .select("id, week_start, regular_hours, overtime_hours, bill_rate, pay_rate, burden_percent, billing, gross_pay, status, notes, rejection_reason, approved_at, approved_by_kind, approval_note, invoice_id, payroll_status, payroll_reference, invoices(invoice_number, status)")
       .eq("assignment_id", id)
       .order("week_start", { ascending: false }),
     getContractOverview(),
+    supabase
+      .from("contractor_onboarding_items")
+      .select("id, item_key, status, due_date, stored_in, reference, completed_at")
+      .eq("assignment_id", id)
+      .order("sort_order"),
   ]);
   return {
     assignment: data as unknown as AssignmentRow,
+    onboarding: (onboarding.data ?? []) as OnboardingItem[],
     timesheets: (timesheets.data ?? []) as unknown as TimesheetRow[],
     totals: overview.rows.find((r) => r.assignment_id === id) ?? null,
   };

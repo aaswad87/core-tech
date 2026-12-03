@@ -42,7 +42,9 @@ Nobody can change their own roles. Every role change is recorded.
 ## Contract staffing
 
 Under **Contracts**. Read the yellow notice on every page: the platform **tracks** contract work but does not run
-payroll. Create the assignment (rates, client terms), enter each week's hours and send them for client approval,
+payroll. Create the assignment (rates, client terms), work through its **onboarding checklist** (offer, contract,
+I-9, tax form, direct deposit, background check, start date — the assignment can start only when all are done or
+not needed; never type SSNs or bank numbers there), enter each week's hours and send them for client approval,
 invoice approved weeks, and record what your payroll provider did. Watch the **cash exposure** figure — it's
 money you've committed to workers that clients haven't paid yet.
 
