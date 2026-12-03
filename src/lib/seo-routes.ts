@@ -30,6 +30,7 @@ export const DISALLOWED_PATHS = [
   "/access-denied",
   "/offline",
   "/sign",
+  "/invite",
 ] as const;
 
 export function buildSitemap(

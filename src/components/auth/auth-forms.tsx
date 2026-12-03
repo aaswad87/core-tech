@@ -41,7 +41,7 @@ export function SignInForm({ next }: { next?: string }) {
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ next }: { next?: string }) {
   const [state, action] = useActionState(signUp, initialFormState);
 
   if (state.status === "success") return <FormMessage state={state} />;
@@ -49,6 +49,7 @@ export function SignUpForm() {
   return (
     <form action={action} className="grid gap-4" noValidate>
       <FormMessage state={state} />
+      {next && <input type="hidden" name="next" value={next} />}
       <FormField
         name="fullName"
         label="Full name"

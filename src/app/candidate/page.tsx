@@ -12,20 +12,24 @@ import { profileChecklist } from "@/lib/candidates/portal";
 import { loadMyApplications, loadMyInterviews, loadMyPortal } from "@/lib/candidates/portal-queries";
 import { formatInZone, INTERVIEW_FORMATS } from "@/lib/employer/validation";
 import { hasStarted, INTERVIEW_STATUS, labelOf } from "@/lib/interviews/validation";
+import { getMyAssignments } from "@/lib/portal/queries";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Overview" };
 
 const appliedDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "America/Chicago" });
 
-export default async function CandidateOverviewPage() {
+export default async function CandidateOverviewPage({ searchParams }: PageProps<"/candidate">) {
   const user = await requireRole(["candidate"], "/candidate");
+  const justLinked = (await searchParams).linked === "1";
   const supabase = await createClient();
-  const [portal, { applications, error: applicationsError }, { interviews }] = await Promise.all([
+  const [portal, { applications, error: applicationsError }, { interviews }, assignments] = await Promise.all([
     loadMyPortal(supabase, user.id),
     loadMyApplications(supabase),
     loadMyInterviews(supabase),
+    getMyAssignments(),
   ]);
+  const activeAssignments = assignments.filter((a) => a.status === "active");
   const upcoming = interviews.filter((i) => i.status === "scheduled" && !hasStarted(i.starts_at, -60)).reverse();
   const recent = interviews.filter((i) => !upcoming.includes(i)).slice(0, 5);
 
@@ -47,6 +51,35 @@ export default async function CandidateOverviewPage() {
         {portal.profile.firstName ? `Welcome, ${portal.profile.firstName}` : "Welcome"}
       </h1>
       <p className="mt-2 text-muted-foreground">Keep your profile current so our recruiters can match you with the right roles.</p>
+
+      {justLinked && (
+        <p role="status" className="mt-6 rounded-lg border border-brand/30 bg-brand-50/60 p-4 text-sm text-ink">
+          Your account is now connected to your CoreTech profile.
+        </p>
+      )}
+
+      {activeAssignments.length > 0 && (
+        <Card className="mt-8 border-brand/30">
+          <CardHeader>
+            <CardTitle className="text-lg">Your contract assignment{activeAssignments.length > 1 ? "s" : ""}</CardTitle>
+            <CardDescription>Submit your hours each week. They go to the client for approval.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            <ul className="grid gap-1 text-sm">
+              {activeAssignments.map((a) => (
+                <li key={a.id}>
+                  <span className="font-medium text-ink">{a.title}</span> · {a.client_name}
+                </li>
+              ))}
+            </ul>
+            <div>
+              <Button asChild className="rounded-full">
+                <Link href="/candidate/timesheets">Submit timesheets</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {interviews.length > 0 && (
         <Card className="mt-8 border-brand/30">

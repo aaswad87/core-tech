@@ -60,6 +60,17 @@ placement** on the signed offer. Made a mistake? **Withdraw** it (the link stops
 email isn't set up, copy the link shown after sending — it's shown only once. Have your attorney approve the
 template wording before the first real use.
 
+## Candidate portal invitations and worker timesheets
+
+Someone already in the system (for example a contractor you added yourself) can get a portal account
+linked to their existing record: open the candidate → **Candidate portal** → **Invite to portal**. They get
+an email; they must sign up or sign in with that same email address and click **Connect my account**. If
+email isn't set up, copy the link shown after sending — it's shown only once. Once linked, contract workers
+submit their weekly hours under **Timesheets**; the client approves or sends them back in the employer portal,
+as before. Workers never see bill rates or margins, and can't change a week after submitting it — if they made
+a mistake, ask the client to send it back, or correct it yourself under Contract staffing. If someone already
+made their own account with a different profile, the invitation is refused; contact support to merge them.
+
 ## Requests that need an admin
 
 - **Privacy requests** (`/admin/privacy`): a candidate asked for a copy, correction, deletion, or no contact.

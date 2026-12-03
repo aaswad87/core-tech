@@ -20,7 +20,7 @@ export function formatStamp(iso: string): string {
   }).format(new Date(iso));
 }
 
-function layout(opts: { subject: string; paragraphs: string[]; rows?: [string, string][]; button?: { href: string; label: string }; document?: string; footer: string }): Email {
+export function layout(opts: { subject: string; paragraphs: string[]; rows?: [string, string][]; button?: { href: string; label: string }; document?: string; footer: string }): Email {
   const rowsHtml = (opts.rows ?? [])
     .map(
       ([label, value]) =>

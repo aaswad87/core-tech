@@ -76,12 +76,13 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   });
   if (!parsed.success) return { status: "error", fieldErrors: toFieldErrors(parsed.error), values };
 
+  const next = safeNextPath(formString(formData, "next"));
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: confirmUrl("/account"),
+      emailRedirectTo: confirmUrl(next),
       // Display name only. Roles are assigned by the database, never from metadata.
       data: { full_name: parsed.data.fullName },
     },
@@ -97,7 +98,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   }
 
   // Email confirmation disabled in this project: the user is signed in immediately.
-  if (data.session) redirect("/account");
+  if (data.session) redirect(next);
 
   return {
     status: "success",

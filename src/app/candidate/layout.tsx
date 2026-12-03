@@ -28,6 +28,9 @@ export default async function CandidateLayout({ children }: { children: React.Re
             <NavLink href="/candidate" exact className={linkClass} activeClassName="border-brand text-ink">
               Overview
             </NavLink>
+            <NavLink href="/candidate/timesheets" className={linkClass} activeClassName="border-brand text-ink">
+              Timesheets
+            </NavLink>
             <NavLink href="/candidate/profile" className={linkClass} activeClassName="border-brand text-ink">
               Profile &amp; resume
             </NavLink>

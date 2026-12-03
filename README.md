@@ -305,8 +305,26 @@ Signed-in candidates (the role every self sign-up gets) can:
 - **Overview** (`/candidate`): their applications with a simplified status, withdraw, and a profile checklist.
 - **Preferences** (`/candidate/preferences`): roles, locations, work arrangement, relocation, and which
   emails/calls they agree to. Recruiters see these on the candidate's record.
+- **Timesheets** (`/candidate/timesheets`, contract workers): pick the week (Monday–Sunday), enter regular
+  and overtime hours (quarter hours) and an optional note, confirm they're accurate and submit. The week then
+  waits for the client's approval in the employer portal (`review_timesheet`). The worker sees their own
+  assignments with client, role, dates, **pay** rate, overtime multiplier and pay frequency, and each week's
+  hours, estimated gross pay and status — never the bill rate, billing, burden, margin, invoice or payroll
+  fields (`my_contract_assignments()` / `my_timesheets()`). `submit_my_timesheet` accepts only the worker's
+  own active/ended assignment, a started Monday-start week inside the assignment dates, 0–80 regular +
+  0–60 overtime hours (at most 100 in total) and refuses weeks that are submitted or approved; a week the
+  client sent back can be corrected and resubmitted. Staff can still enter or correct hours at
+  `/recruiter/contracts`. Every submission is audited.
 - **Privacy** (`/candidate/privacy`): request a copy, correction or deletion of their data, or no further
   contact. Administrators work through them at `/admin/privacy`; the candidate sees the status and reply.
+
+**Invitations for existing candidates.** On a candidate's record, **Candidate portal → Invite to portal**
+emails a personal link (`/invite/<token>`, 14 days; only its SHA-256 is stored; the link is shown once to
+copy). The candidate creates an account or signs in **with the invited email address** (signup and sign-in
+return to the link) and clicks **Connect my account**; `claim_candidate_invite` then links the account to the
+existing record instead of creating a duplicate. It refuses expired, used or replaced links, other email
+addresses, non-candidate accounts and accounts already linked to another record (those need a recruiter).
+A new invitation replaces any open one. Invitations, acceptances and email attempts are logged.
 
 Candidates never update the `candidates` table directly: every change goes through a database function that
 writes only approved fields, so tags, owner, source and recruiter notes stay recruiter-only. Interview

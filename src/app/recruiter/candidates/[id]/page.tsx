@@ -24,6 +24,7 @@ import {
 } from "@/components/candidates/section-forms";
 import { FormMessage } from "@/components/forms/form-message";
 import { AddToJobForm } from "@/components/jobs/job-controls";
+import { PortalInviteForm } from "@/components/portal/portal-invite-form";
 import { Container } from "@/components/layout/container";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { isAdmin, STAFF_ROLES } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
 import { isAiEnabled } from "@/lib/env.server";
+import { isEmailConfigured } from "@/lib/interviews/notify-server";
 import {
   describeActivity,
   formatBytes,
@@ -44,6 +46,7 @@ import { ACTIVITY_LIMIT, getCandidateDetail, getProfileNames, getCandidatePrefer
 import { idSchema } from "@/lib/candidates/validation";
 import { listCandidateApplications, listOpenJobsForPicker } from "@/lib/jobs/staff-queries";
 import { daysSince, stageLabel, stageTone } from "@/lib/pipeline/stages";
+import { getPortalStatus } from "@/lib/portal/queries";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Candidate" };
@@ -95,10 +98,11 @@ export default async function CandidateDetailPage({ params, searchParams }: Page
   if (!detail) notFound();
 
   const { candidate: c, skills, certifications, workHistory, resumes, notes, activity, duplicates } = detail;
-  const [applications, openJobs, preferences] = await Promise.all([
+  const [applications, openJobs, preferences, portalStatus] = await Promise.all([
     listCandidateApplications(id),
     listOpenJobsForPicker(),
     getCandidatePreferences(id),
+    getPortalStatus({ id, user_id: c.user_id, email: c.email }),
   ]);
   const activeJobIds = new Set(applications.filter((a) => a.status === "active" && a.jobs).map((a) => a.jobs!.id));
   const names = await getProfileNames([
@@ -182,6 +186,10 @@ export default async function CandidateDetailPage({ params, searchParams }: Page
                 ))}
               </ul>
             )}
+          </Panel>
+
+          <Panel id="portal" title="Candidate portal" description="Profile, applications and — for contract workers — weekly timesheets.">
+            <PortalInviteForm candidateId={id} email={c.email} status={portalStatus} emailConfigured={isEmailConfigured()} />
           </Panel>
 
           {preferences && (

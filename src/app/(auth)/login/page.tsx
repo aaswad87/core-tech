@@ -37,7 +37,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             </Link>
             <p>
               New candidate?{" "}
-              <Link href="/signup" className="text-primary underline-offset-4 hover:underline">
+              <Link href={next === "/account" ? "/signup" : `/signup?next=${encodeURIComponent(next)}`} className="text-primary underline-offset-4 hover:underline">
                 Create an account
               </Link>
             </p>
