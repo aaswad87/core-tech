@@ -26,18 +26,6 @@ function Shell({ back, title, children }: { back: { href: string; label: string 
   );
 }
 
-function LiveDocNotice({ docId, status }: { docId: string; status: string }) {
-  return (
-    <p role="alert" className="rounded-lg border border-border bg-background p-4 text-sm">
-      A document is already {status === "signed" ? "signed" : "out for signature"} for this record.{" "}
-      <Link href={`/recruiter/offers/${docId}`} className="text-brand hover:underline">
-        Open it
-      </Link>
-      {status === "sent" ? " — withdraw it there to send a corrected one." : "."}
-    </p>
-  );
-}
-
 export default async function NewOfferPage({ searchParams }: PageProps<"/recruiter/offers/new">) {
   const user = await requireRole(["admin"], "/recruiter/offers/new");
   const { assignment, application } = await searchParams;
@@ -46,8 +34,16 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
 
   if (typeof assignment === "string" && idSchema.safeParse(assignment).success) {
     const [a, latest] = await Promise.all([getAssignmentSource(assignment), getLatestOfferFor({ assignmentId: assignment })]);
-    const back = { href: `/recruiter/contracts/${assignment}`, label: "Assignment" };
-    if (!a) return <Shell back={{ href: "/recruiter/contracts", label: "Contract staffing" }} title="Assignment not found">{null}</Shell>;
+    const back = {
+      href: `/recruiter/contracts/${assignment}`,
+      label: "Assignment",
+    };
+    if (!a)
+      return (
+        <Shell back={{ href: "/recruiter/contracts", label: "Contract staffing" }} title="Assignment not found">
+          {null}
+        </Shell>
+      );
     const live = latest && (latest.status === "signed" || (latest.status === "sent" && new Date(latest.expires_at) > new Date())) ? latest : null;
     return (
       <Shell back={back} title="Contractor offer and agreement">
@@ -56,9 +52,9 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
           &ldquo;Offer sent&rdquo; and &ldquo;Contract signed&rdquo; steps are ticked automatically.
         </p>
         {a.status !== "pending" && a.status !== "active" ? (
-          <p role="alert" className="text-sm text-destructive">This assignment is {a.status}, so no agreement can be sent.</p>
-        ) : live ? (
-          <LiveDocNotice docId={live.id} status={live.status} />
+          <p role="alert" className="text-sm text-destructive">
+            This assignment is {a.status}, so no agreement can be sent.
+          </p>
         ) : (
           <OfferComposer
             kind="contractor_agreement"
@@ -66,6 +62,7 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
             issuerName={issuerName}
             candidateEmail={a.candidates?.email ?? null}
             emailConfigured={emailConfigured}
+            liveDoc={live ? { id: live.id, status: live.status } : null}
             initialTerms={{
               workerName: a.candidates ? fullName(a.candidates) : "",
               title: a.title,
@@ -88,8 +85,16 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
 
   if (typeof application === "string" && idSchema.safeParse(application).success) {
     const [app, latest] = await Promise.all([getApplicationSource(application), getLatestOfferFor({ applicationId: application })]);
-    if (!app) return <Shell back={{ href: "/recruiter/candidates", label: "Candidates" }} title="Application not found">{null}</Shell>;
-    const back = { href: `/recruiter/candidates/${app.candidate_id}`, label: "Candidate" };
+    if (!app)
+      return (
+        <Shell back={{ href: "/recruiter/candidates", label: "Candidates" }} title="Application not found">
+          {null}
+        </Shell>
+      );
+    const back = {
+      href: `/recruiter/candidates/${app.candidate_id}`,
+      label: "Candidate",
+    };
     const live = latest && (latest.status === "signed" || (latest.status === "sent" && new Date(latest.expires_at) > new Date())) ? latest : null;
     return (
       <Shell back={back} title="Direct-hire offer letter">
@@ -101,8 +106,6 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
           <p role="alert" className="text-sm text-destructive">
             This application is at {stageLabel(app.stage)}. Move it to Offer in the pipeline first.
           </p>
-        ) : live ? (
-          <LiveDocNotice docId={live.id} status={live.status} />
         ) : (
           <OfferComposer
             kind="direct_hire_offer"
@@ -110,6 +113,7 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
             issuerName={issuerName}
             candidateEmail={app.candidates?.email ?? null}
             emailConfigured={emailConfigured}
+            liveDoc={live ? { id: live.id, status: live.status } : null}
             initialTerms={{
               candidateName: app.candidates ? fullName(app.candidates) : "",
               jobTitle: app.jobs?.title ?? "",
@@ -133,8 +137,8 @@ export default async function NewOfferPage({ searchParams }: PageProps<"/recruit
   return (
     <Shell back={{ href: "/recruiter/offers", label: "Offers & agreements" }} title="Send an offer for signature">
       <p className="text-muted-foreground">
-        Start from a contract assignment (&ldquo;Offer &amp; agreement&rdquo; panel) or from a candidate&apos;s application at the Offer stage (&ldquo;Send offer
-        letter&rdquo;).
+        Start from a contract assignment (&ldquo;Offer &amp; agreement&rdquo; panel) or from a candidate&apos;s application at the Offer stage (&ldquo;Send
+        offer letter&rdquo;).
       </p>
     </Shell>
   );

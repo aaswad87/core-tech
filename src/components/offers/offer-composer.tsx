@@ -7,18 +7,19 @@ import { issueOfferDocument } from "@/app/recruiter/offers/actions";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Button } from "@/components/ui/button";
 import { initialFormState } from "@/lib/forms";
-import {
-  buildContractorAgreement,
-  buildDirectHireOffer,
-  contractorTermsSchema,
-  directHireTermsSchema,
-  TEMPLATE_NOTICE,
-} from "@/lib/offers/templates";
+import { buildContractorAgreement, buildDirectHireOffer, contractorTermsSchema, directHireTermsSchema, TEMPLATE_NOTICE } from "@/lib/offers/templates";
 
 const control =
   "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none";
 
-type Field = { name: string; label: string; type?: "text" | "date" | "number" | "select" | "textarea"; options?: { value: string; label: string }[]; hint?: string; required?: boolean };
+type Field = {
+  name: string;
+  label: string;
+  type?: "text" | "date" | "number" | "select" | "textarea";
+  options?: { value: string; label: string }[];
+  hint?: string;
+  required?: boolean;
+};
 
 const CONTRACTOR: Field[] = [
   { name: "workerName", label: "Worker's full name", required: true },
@@ -30,14 +31,23 @@ const CONTRACTOR: Field[] = [
     label: "Employment model",
     type: "select",
     options: [
-      { value: "w2_payroll_provider", label: "W-2 through a payroll provider / EOR" },
+      {
+        value: "w2_payroll_provider",
+        label: "W-2 through a payroll provider / EOR",
+      },
       { value: "1099", label: "1099 independent contractor" },
       { value: "c2c", label: "Corp-to-corp" },
     ],
   },
   { name: "startDate", label: "Start date", type: "date", required: true },
   { name: "endDate", label: "End date (optional)", type: "date" },
-  { name: "payRate", label: "Pay rate ($/hour)", type: "number", required: true, hint: "What the worker is paid. The bill rate is never shown." },
+  {
+    name: "payRate",
+    label: "Pay rate ($/hour)",
+    type: "number",
+    required: true,
+    hint: "What the worker is paid. The bill rate is never shown.",
+  },
   { name: "otMultiplier", label: "Overtime multiplier", type: "number" },
   {
     name: "payFrequency",
@@ -51,7 +61,11 @@ const CONTRACTOR: Field[] = [
     ],
   },
   { name: "reportsTo", label: "Reports to (optional)" },
-  { name: "extraTerms", label: "Additional terms (optional)", type: "textarea" },
+  {
+    name: "extraTerms",
+    label: "Additional terms (optional)",
+    type: "textarea",
+  },
 ];
 
 const DIRECT_HIRE: Field[] = [
@@ -70,13 +84,27 @@ const DIRECT_HIRE: Field[] = [
       { value: "remote", label: "Remote" },
     ],
   },
-  { name: "baseSalary", label: "Base salary ($/year)", type: "number", required: true, hint: "From the employer's offer. Your placement fee is never shown." },
+  {
+    name: "baseSalary",
+    label: "Base salary ($/year)",
+    type: "number",
+    required: true,
+    hint: "From the employer's offer. Your placement fee is never shown.",
+  },
   { name: "startDate", label: "Start date", type: "date", required: true },
   { name: "bonus", label: "Bonus / sign-on (optional)", type: "textarea" },
   { name: "benefits", label: "Benefits (optional)", type: "textarea" },
   { name: "reportsTo", label: "Reports to (optional)" },
-  { name: "contingencies", label: "Conditions (optional — replaces the standard wording)", type: "textarea" },
-  { name: "extraTerms", label: "Additional terms (optional)", type: "textarea" },
+  {
+    name: "contingencies",
+    label: "Conditions (optional — replaces the standard wording)",
+    type: "textarea",
+  },
+  {
+    name: "extraTerms",
+    label: "Additional terms (optional)",
+    type: "textarea",
+  },
 ];
 
 function generate(kind: string, terms: Record<string, string>): { title: string; body: string } | null {
@@ -95,6 +123,7 @@ export function OfferComposer({
   issuerName,
   candidateEmail,
   emailConfigured,
+  liveDoc = null,
 }: {
   kind: "contractor_agreement" | "direct_hire_offer";
   sourceId: string;
@@ -102,6 +131,8 @@ export function OfferComposer({
   issuerName: string;
   candidateEmail: string | null;
   emailConfigured: boolean;
+  /** A document already out for signature (or signed) for this record. */
+  liveDoc?: { id: string; status: string } | null;
 }) {
   const [state, action] = useActionState(issueOfferDocument, initialFormState);
   const [terms, setTerms] = useState(initialTerms);
@@ -149,6 +180,20 @@ export function OfferComposer({
     );
   }
 
+  // Checked after the success panel: sending refreshes the page, which then reports this new
+  // document as live — the panel with the one-time link must stay on screen.
+  if (liveDoc) {
+    return (
+      <p role="alert" className="rounded-lg border border-border bg-background p-4 text-sm">
+        A document is already {liveDoc.status === "signed" ? "signed" : "out for signature"} for this record.{" "}
+        <Link href={`/recruiter/offers/${liveDoc.id}`} className="text-brand hover:underline">
+          Open it
+        </Link>
+        {liveDoc.status === "sent" ? " — withdraw it there to send a corrected one." : "."}
+      </p>
+    );
+  }
+
   return (
     <form action={action} className="grid gap-6">
       <input type="hidden" name="kind" value={kind} />
@@ -167,7 +212,8 @@ export function OfferComposer({
               value: terms[f.name] ?? "",
               "aria-invalid": errors[f.name] ? true : undefined,
               "aria-describedby": errors[f.name] ? `${id}-error` : f.hint ? `${id}-hint` : undefined,
-              onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setTerms((t) => ({ ...t, [f.name]: e.target.value })),
+              onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+                setTerms((t) => ({ ...t, [f.name]: e.target.value })),
             };
             return (
               <div key={f.name} className={f.type === "textarea" ? "grid gap-1 sm:col-span-2" : "grid gap-1"}>
@@ -208,7 +254,9 @@ export function OfferComposer({
         <legend className="px-1 text-lg font-semibold text-ink">2. Document</legend>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground">
-            {edited ? "You've edited the text, so changes to the terms no longer update it." : "Generated from the terms. You can edit the wording before sending."}
+            {edited
+              ? "You've edited the text, so changes to the terms no longer update it."
+              : "Generated from the terms. You can edit the wording before sending."}
           </p>
           {edited && (
             <Button type="button" size="sm" variant="outline" onClick={() => setEdited(null)}>
@@ -253,7 +301,8 @@ export function OfferComposer({
       <fieldset className="grid gap-4 rounded-xl border border-border bg-background p-5">
         <legend className="px-1 text-lg font-semibold text-ink">3. Sign for CoreTech and send</legend>
         <p className="text-sm text-muted-foreground">
-          Your name and title appear on the document as CoreTech&apos;s authorized signer. Sending freezes the text: to change it later, withdraw it and send a new one.
+          Your name and title appear on the document as CoreTech&apos;s authorized signer. Sending freezes the text: to change it later, withdraw it and send a
+          new one.
         </p>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-1">
@@ -267,7 +316,15 @@ export function OfferComposer({
             <label htmlFor="issuer-title" className="text-sm font-medium">
               Your title <span className="text-destructive">*</span>
             </label>
-            <input id="issuer-title" name="issuerTitle" defaultValue={v("issuerTitle", "")} placeholder="e.g. Managing Director" maxLength={120} required className={control} />
+            <input
+              id="issuer-title"
+              name="issuerTitle"
+              defaultValue={v("issuerTitle", "")}
+              placeholder="e.g. Managing Director"
+              maxLength={120}
+              required
+              className={control}
+            />
             {errors.issuerTitle && <p className="text-xs text-destructive">{errors.issuerTitle}</p>}
           </div>
           <div className="grid gap-1">
