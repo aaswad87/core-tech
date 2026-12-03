@@ -22,9 +22,17 @@ export function decodeEntities(input: string): string {
  * HTML (possibly entity-escaped, as Greenhouse returns it) → readable plain text.
  * The result is never rendered as HTML anywhere; this just makes it legible.
  */
+/**
+ * Some boards send escape sequences as literal text ("Overview \n Seeking…"): a backslash followed by
+ * n, r or t. Turn them into the whitespace they stand for so they never show up on screen.
+ */
+export function unescapeLiteralBreaks(input: string, newline = "\n"): string {
+  return input.replace(/\\r\\n|\\n|\\r/g, newline).replace(/\\t/g, " ");
+}
+
 export function htmlToText(input: string | null | undefined, maxLength = 4000): string | null {
   if (!input) return null;
-  let text = input;
+  let text = unescapeLiteralBreaks(input);
   // Greenhouse double-encodes: &lt;p&gt; → <p>
   for (let i = 0; i < 2 && /&(lt|gt|amp|#\d+);/i.test(text); i++) text = decodeEntities(text);
   text = text
@@ -45,7 +53,7 @@ export function htmlToText(input: string | null | undefined, maxLength = 4000): 
 /** Single-line text field (title, company, location). */
 export function cleanText(input: unknown, maxLength: number): string | null {
   if (typeof input !== "string" && typeof input !== "number") return null;
-  const text = decodeEntities(String(input))
+  const text = decodeEntities(unescapeLiteralBreaks(String(input), " "))
     .replace(/<[^>]*>/g, " ")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
@@ -81,6 +89,24 @@ export function toIsoDate(input: unknown): string | null {
 export function toMoney(input: unknown): number | null {
   const n = typeof input === "number" ? input : typeof input === "string" ? Number(input) : Number.NaN;
   return Number.isFinite(n) && n >= 0 && n < 10_000_000 ? Math.round(n * 100) / 100 : null;
+}
+
+const wholeDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+/**
+ * "$82,700 – $130,100", or a single "$120,000" when only one end is known or both ends are the same
+ * (never "$89,601 – $89,601"). Null when there is no salary.
+ */
+export function formatSalaryRange(min: number | string | null | undefined, max: number | string | null | undefined): string | null {
+  const toNum = (v: number | string | null | undefined) => {
+    const n = v === null || v === undefined || v === "" ? Number.NaN : Number(v);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const lo = toNum(min);
+  const hi = toNum(max);
+  if (lo === null && hi === null) return null;
+  if (lo === null || hi === null || Math.round(lo) === Math.round(hi)) return wholeDollars.format((lo ?? hi)!);
+  return `${wholeDollars.format(Math.min(lo, hi))} – ${wholeDollars.format(Math.max(lo, hi))}`;
 }
 
 /** Company|title|location in a normalized form, so the same job on two boards is recognized. */

@@ -52,8 +52,11 @@ export function adzunaRequest(opts: { appId: string; appKey: string; what: strin
 export function parseAdzuna(json: unknown): NormalizedPosting[] {
   const results = isObject(json) && Array.isArray(json.results) ? json.results : [];
   return compact(
-    results.filter(isObject).map((r) =>
-      finalize({
+    results.filter(isObject).map((r) => {
+      // When the employer gives no salary, Adzuna fills in its own guess (salary_is_predicted = "1").
+      // That is not the employer's number, so it is not shown as the job's salary.
+      const predicted = r.salary_is_predicted === "1" || r.salary_is_predicted === 1 || r.salary_is_predicted === true;
+      return finalize({
         source: "adzuna",
         externalId: str(r.id),
         title: r.title,
@@ -61,14 +64,14 @@ export function parseAdzuna(json: unknown): NormalizedPosting[] {
         location: cleanText(isObject(r.location) ? r.location.display_name : null, 200),
         isRemote: false,
         employmentType: cleanText([r.contract_time, r.contract_type].filter(Boolean).join(" "), 50),
-        salaryMin: toMoney(r.salary_min),
-        salaryMax: toMoney(r.salary_max),
+        salaryMin: predicted ? null : toMoney(r.salary_min),
+        salaryMax: predicted ? null : toMoney(r.salary_max),
         description: htmlToText(str(r.description)),
         url: r.redirect_url,
         postedAt: toIsoDate(r.created),
         publisher: "Adzuna",
-      }),
-    ),
+      });
+    }),
   );
 }
 

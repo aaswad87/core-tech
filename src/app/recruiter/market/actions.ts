@@ -10,6 +10,7 @@ import { getMarketConfig, isLeadCaptureConfigured } from "@/lib/env.server";
 import { type FormState, formString } from "@/lib/forms";
 import { createSupabaseMarketRepo } from "@/lib/market/repo";
 import { runMarketScan } from "@/lib/market/scan";
+import { unescapeLiteralBreaks } from "@/lib/market/text";
 import { huntSchema, matchStatusSchema, watchCompanySchema } from "@/lib/market/validation";
 import { createClient } from "@/lib/supabase/server";
 import { toFieldErrors } from "@/lib/validation/auth";
@@ -271,7 +272,7 @@ export async function pursueMatch(_prev: FormState, formData: FormData): Promise
       location: posting.location,
       work_arrangement: posting.is_remote ? "remote" : null,
       // Internal only: never published. Records where the opportunity came from.
-      description: `Found by Job Radar (${posting.source}).\nOriginal posting: ${posting.url}\n\n${posting.description_snippet ?? ""}`.slice(0, 20000),
+      description: `Found by Job Radar (${posting.source}).\nOriginal posting: ${posting.url}\n\n${unescapeLiteralBreaks(posting.description_snippet ?? "")}`.slice(0, 20000),
       created_by: ctx.user.id,
     })
     .select("id")

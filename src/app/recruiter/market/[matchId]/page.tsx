@@ -13,12 +13,12 @@ import { formatDateTime } from "@/lib/candidates/format";
 import { getProfileNames } from "@/lib/candidates/queries";
 import { idSchema } from "@/lib/candidates/validation";
 import { getMatchDetail, suggestCandidates } from "@/lib/market/queries";
+import { formatSalaryRange, unescapeLiteralBreaks } from "@/lib/market/text";
 import { SOURCE_SHORT_LABELS } from "@/lib/market/types";
 
 export const metadata: Metadata = { title: "Job Radar match" };
 
 const STATUS_LABELS: Record<string, string> = { new: "New", reviewing: "Reviewing", pursued: "Pursued", dismissed: "Dismissed" };
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 export default async function MatchDetailPage({ params }: PageProps<"/recruiter/market/[matchId]">) {
   const { matchId } = await params;
@@ -33,10 +33,8 @@ export default async function MatchDetailPage({ params }: PageProps<"/recruiter/
     suggestCandidates(match.matched_terms, p.location),
     getProfileNames([match.reviewed_by]),
   ]);
-  const salary =
-    p.salary_min || p.salary_max
-      ? [p.salary_min && money.format(p.salary_min), p.salary_max && money.format(p.salary_max)].filter(Boolean).join(" – ")
-      : null;
+  const salary = formatSalaryRange(p.salary_min, p.salary_max);
+  const description = p.description_snippet ? unescapeLiteralBreaks(p.description_snippet) : null;
 
   return (
     <Container className="py-10">
@@ -119,9 +117,9 @@ export default async function MatchDetailPage({ params }: PageProps<"/recruiter/
                 </a>
               </Button>
             </div>
-            {p.description_snippet ? (
+            {description ? (
               // Plain text from an external source — never rendered as HTML.
-              <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-foreground">{p.description_snippet}</p>
+              <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-foreground">{description}</p>
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">The source didn&apos;t include a description. Open the original posting for details.</p>
             )}

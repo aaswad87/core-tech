@@ -11,7 +11,7 @@ import {
   parseJSearch,
   parseLever,
 } from "@/lib/market/sources";
-import { dedupeKey, htmlToText, safeHttpsUrl } from "@/lib/market/text";
+import { cleanText, dedupeKey, formatSalaryRange, htmlToText, safeHttpsUrl, unescapeLiteralBreaks } from "@/lib/market/text";
 import type { NormalizedPosting } from "@/lib/market/types";
 
 // Fixtures follow each provider's documented response shape.
@@ -106,6 +106,14 @@ describe("source parsers", () => {
     expect(p.description).toBe("Design BGP and SD-WAN for a multi-site network…");
   });
 
+  it("drops Adzuna's own salary guesses (salary_is_predicted) instead of showing them as the employer's", () => {
+    const base = (adzunaFixture as { results: Record<string, unknown>[] }).results[0];
+    const [guess] = parseAdzuna({ results: [{ ...base, salary_min: 89601.33, salary_max: 89601.33, salary_is_predicted: "1" }] });
+    expect(guess).toMatchObject({ salaryMin: null, salaryMax: null });
+    const [real] = parseAdzuna({ results: [{ ...base, salary_min: 120000, salary_max: 150000, salary_is_predicted: "0" }] });
+    expect(real).toMatchObject({ salaryMin: 120000, salaryMax: 150000 });
+  });
+
   it("parses JSearch (Indeed/Dice via Google for Jobs) with publisher and remote flag", () => {
     const [att, soc] = parseJSearch(jsearchFixture);
     expect(att).toMatchObject({ companyName: "AT&T", location: "Dallas, TX, US", publisher: "Indeed", isRemote: false });
@@ -156,6 +164,25 @@ describe("sanitizers", () => {
   it("converts HTML to readable text", () => {
     expect(htmlToText("<ul><li>BGP</li><li>OSPF</li></ul><style>x{}</style>")).toBe("• BGP\n• OSPF");
     expect(htmlToText("")).toBeNull();
+  });
+
+  it("turns literal \\n sequences from job boards into real line breaks, and spaces in one-line fields", () => {
+    expect(htmlToText("Network Security Engineer\\n Overview \\n Seeking an engineer")).toBe(
+      "Network Security Engineer\nOverview\nSeeking an engineer",
+    );
+    expect(htmlToText("Line one\\r\\nLine two\\tend")).toBe("Line one\nLine two end");
+    expect(cleanText("Senior\\nNetwork Engineer", 100)).toBe("Senior Network Engineer");
+    expect(unescapeLiteralBreaks("a\\nb")).toBe("a\nb");
+  });
+
+  it("formats salaries as whole dollars and never repeats the same number as a range", () => {
+    expect(formatSalaryRange(82700, 130100)).toBe("$82,700 – $130,100");
+    expect(formatSalaryRange("89601.33", "89601.33")).toBe("$89,601");
+    expect(formatSalaryRange(120000, null)).toBe("$120,000");
+    expect(formatSalaryRange(null, 150000)).toBe("$150,000");
+    expect(formatSalaryRange(150000, 120000)).toBe("$120,000 – $150,000");
+    expect(formatSalaryRange(null, null)).toBeNull();
+    expect(formatSalaryRange(0, 0)).toBeNull();
   });
 
   it("recognizes the same job across boards", () => {
