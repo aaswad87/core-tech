@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CheckIcon, LockIcon, NetworkIcon, ShieldCheckIcon, UserCheckIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, ShieldCheckIcon, UserCheckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -6,7 +6,9 @@ import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { Spotlight, Tilt } from "@/components/marketing/effects";
 import { GradientMesh } from "@/components/marketing/gradient-mesh";
+import { HeroVisual } from "@/components/marketing/hero-visual";
 import { JsonLd } from "@/components/marketing/json-ld";
+import { NetworkGlobe } from "@/components/marketing/network-globe";
 import { Marquee } from "@/components/marketing/marquee";
 import { PhotoFill } from "@/components/marketing/photo";
 import { RotatingWord } from "@/components/marketing/rotating-word";
@@ -21,14 +23,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const ROLES = ["network engineers", "security analysts", "cloud architects", "RF engineers", "IT leaders"] as const;
+const AUDIENCES = ["telecom providers", "IT services firms", "data centers", "energy & utilities", "growing enterprises"] as const;
 
-const SKILLS = [
-  "BGP & OSPF", "SD-WAN", "Firewalls", "SIEM & SOAR", "Zero trust", "AWS", "Azure", "Kubernetes",
-  "Terraform", "5G RAN", "DWDM", "Fiber & OSP", "VoIP & UC", "Active Directory", "VMware", "Python automation",
+const INDUSTRIES = [
+  "Telecommunications", "IT services & MSPs", "Data centers", "Energy & utilities", "Healthcare", "Financial services",
+  "Government contractors", "Manufacturing", "Construction & infrastructure", "Technology companies", "Education", "Logistics",
 ] as const;
 
-const PROMISES = ["Direct-hire placement", "Consent-based submissions", "People make every hiring decision"] as const;
+const PROMISES = ["Integrity first", "Transparent process", "Long-term partnership"] as const;
 
 const approachSteps = [
   { title: "Understand the role", body: "We define must-have and preferred skills with the hiring team before sourcing." },
@@ -36,57 +38,6 @@ const approachSteps = [
   { title: "Submit with consent", body: "Profiles are presented to employers only with the candidate's agreement." },
   { title: "Support through hire", body: "We coordinate interviews, feedback, and offers through to start date." },
 ];
-
-function GlassChip({ icon: Icon, children, className }: { icon: typeof LockIcon; children: React.ReactNode; className?: string }) {
-  return (
-    <div
-      className={`absolute z-20 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-night/75 px-3.5 py-2.5 text-sm font-medium text-white shadow-[0_10px_40px_rgb(0_0_0/0.45)] backdrop-blur-md ${className ?? ""}`}
-    >
-      <span className="inline-flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-teal text-night">
-        <Icon className="size-4" aria-hidden="true" />
-      </span>
-      {children}
-    </div>
-  );
-}
-
-function HeroCollage() {
-  return (
-    <div className="relative mx-auto h-[24rem] w-full max-w-xl sm:h-[30rem] lg:h-[34rem]" aria-label="Recruiting photography" role="group">
-      <div
-        className="animate-float shine absolute top-0 right-0 h-[62%] w-[66%] overflow-hidden rounded-[2rem] shadow-[0_24px_70px_rgb(16_185_129/0.28)] ring-1 ring-white/15"
-        style={{ ["--tilt" as string]: "3deg" }}
-      >
-        <PhotoFill photo={photos.interview} sizes="(min-width: 1024px) 26vw, 66vw" priority className="parallax" />
-      </div>
-      <div
-        className="animate-float-slow shine absolute bottom-0 left-0 h-[56%] w-[60%] overflow-hidden rounded-[2rem] shadow-[0_24px_70px_rgb(132_204_22/0.22)] ring-1 ring-white/15"
-        style={{ ["--tilt" as string]: "-4deg", animationDelay: "-3s" }}
-      >
-        <PhotoFill photo={photos.handshakeWomen} sizes="(min-width: 1024px) 24vw, 60vw" priority className="parallax" />
-      </div>
-      <div
-        className="animate-float absolute top-[8%] left-[4%] hidden h-[30%] w-[34%] overflow-hidden rounded-3xl shadow-xl ring-1 ring-white/20 sm:block"
-        style={{ ["--tilt" as string]: "-6deg", animationDelay: "-5s" }}
-      >
-        <PhotoFill photo={photos.engineerMonitors} sizes="(min-width: 1024px) 14vw, 34vw" />
-      </div>
-      <div
-        className="animate-float-slow absolute right-[2%] bottom-[6%] hidden h-[30%] w-[32%] overflow-hidden rounded-3xl shadow-xl ring-1 ring-white/20 sm:block"
-        style={{ ["--tilt" as string]: "5deg", animationDelay: "-1.5s" }}
-      >
-        <PhotoFill photo={photos.serverTechnician} sizes="(min-width: 1024px) 13vw, 32vw" />
-      </div>
-
-      <GlassChip icon={NetworkIcon} className="top-[40%] -left-2 sm:-left-6">
-        Networking · Security · Cloud · Telecom
-      </GlassChip>
-      <GlassChip icon={LockIcon} className="right-[4%] bottom-[38%] sm:right-[-1rem]">
-        Shared only with consent
-      </GlassChip>
-    </div>
-  );
-}
 
 export default function HomePage() {
   return (
@@ -127,12 +78,15 @@ export default function HomePage() {
               Connecting <span className="text-gradient">Technical Talent.</span> Powering Business.
             </h1>
             <p className="mt-6 text-xl text-white/90 sm:text-2xl">
-              Direct-hire recruiting for{" "}
+              Your recruiting partner for{" "}
               <span className="font-semibold text-brand-400">
-                <RotatingWord words={ROLES} />
+                <RotatingWord words={AUDIENCES} />
               </span>
             </p>
-            <p className="mt-4 max-w-xl text-lg text-white/65">{siteConfig.description}</p>
+            <p className="mt-4 max-w-xl text-lg text-white/65">
+              We help businesses build stronger teams with a recruiting process grounded in integrity, clear communication and a real
+              understanding of your goals.
+            </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button
                 asChild
@@ -156,13 +110,16 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <Tilt max={5}>
-            <HeroCollage />
-          </Tilt>
+          <div className="relative">
+            <NetworkGlobe className="absolute top-[-14%] left-[-14%] h-[128%] w-[128%] opacity-80" />
+            <Tilt max={10} className="relative [transform-style:preserve-3d]">
+              <HeroVisual />
+            </Tilt>
+          </div>
         </Container>
 
         <div className="relative pb-14">
-          <Marquee items={SKILLS} label="Skills we recruit for" tone="dark" />
+          <Marquee items={INDUSTRIES} label="Industries we serve" tone="dark" />
         </div>
       </section>
 

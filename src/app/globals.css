@@ -32,6 +32,7 @@
   --animate-float-slow: float 9s ease-in-out infinite;
   --animate-marquee: marquee 40s linear infinite;
   --animate-mesh: mesh 18s ease-in-out infinite alternate;
+  --animate-flow: flow 1.6s linear infinite;
 
   @keyframes float {
     0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
@@ -40,6 +41,9 @@
   @keyframes marquee {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
+  }
+  @keyframes flow {
+    to { stroke-dashoffset: -24; }
   }
   @keyframes mesh {
     0% { transform: translate(0, 0) scale(1); }
