@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { siteConfig, type NavItem } from "@/config/site";
+import { HIRING_REQUEST_HREF, JOBS_HREF, siteConfig, type NavItem } from "@/config/site";
 
 export function MobileNav({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
@@ -35,6 +35,18 @@ export function MobileNav({ items }: { items: NavItem[] }) {
           </SheetTitle>
           <SheetDescription>{siteConfig.tagline}</SheetDescription>
         </SheetHeader>
+        <div className="grid gap-2 px-4">
+          <Button asChild size="lg" className="h-12 rounded-full bg-gradient-to-r from-brand-400 to-teal text-base font-semibold text-night hover:opacity-95">
+            <Link href={HIRING_REQUEST_HREF} onClick={() => setOpen(false)}>
+              Hire talent
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-12 rounded-full text-base">
+            <Link href={JOBS_HREF} onClick={() => setOpen(false)}>
+              View jobs
+            </Link>
+          </Button>
+        </div>
         <nav aria-label="Mobile" className="px-2">
           <ul className="flex flex-col">
             {items.map((item) => (

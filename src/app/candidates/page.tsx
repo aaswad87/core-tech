@@ -10,6 +10,7 @@ import { SPECIALTY_VALUES } from "@/content/specialties";
 import { isSupabaseConfigured } from "@/lib/env";
 import { pageMetadata } from "@/lib/seo";
 import { photos } from "@/content/photos";
+import { JOBS_HREF } from "@/config/site";
 
 export const metadata = pageMetadata({
   title: "For Candidates",
@@ -48,7 +49,7 @@ export default async function CandidatesPage({ searchParams }: PageProps<"/candi
         actions={
           <>
             <Button asChild size="lg" className="h-11 rounded-full bg-gradient-to-r from-brand-400 to-teal font-semibold text-night px-5 shadow-[0_0_24px_rgb(16_185_129/0.4)] hover:opacity-95">
-              <Link href="/jobs">Browse open jobs</Link>
+              <Link href={JOBS_HREF}>View jobs</Link>
             </Button>
             <Button
               asChild
@@ -76,7 +77,7 @@ export default async function CandidatesPage({ searchParams }: PageProps<"/candi
           title="Create a free candidate account"
           intro="An account lets you keep your details in one place. More candidate tools are on the way."
         >
-          <Button asChild size="lg" className="h-11 rounded-full bg-gradient-to-r from-brand-400 to-teal font-semibold text-night px-5 shadow-[0_0_24px_rgb(16_185_129/0.4)] hover:opacity-95">
+          <Button asChild size="lg" variant="outline" className="h-11 rounded-full px-5 font-semibold">
             <Link href="/signup">Create an account</Link>
           </Button>
         </Section>

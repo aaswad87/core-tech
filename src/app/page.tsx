@@ -16,7 +16,7 @@ import { Section } from "@/components/marketing/section";
 import { SpecialtyGrid } from "@/components/marketing/specialty-grid";
 import { Button } from "@/components/ui/button";
 import { photos } from "@/content/photos";
-import { siteConfig } from "@/config/site";
+import { HIRING_REQUEST_HREF, JOBS_HREF, siteConfig } from "@/config/site";
 import { absoluteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -93,12 +93,12 @@ export default function HomePage() {
                 size="lg"
                 className="h-12 rounded-full bg-gradient-to-r from-brand-400 to-teal px-6 text-base font-semibold text-night shadow-[0_0_30px_rgb(16_185_129/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_44px_rgb(163_230_53/0.6)]"
               >
-                <Link href="/employers">
+                <Link href={HIRING_REQUEST_HREF}>
                   Hire talent <ArrowRightIcon aria-hidden="true" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-white/20 bg-white/5 px-6 text-base text-white backdrop-blur hover:border-brand-400/60 hover:bg-white/10 hover:text-white">
-                <Link href="/jobs">Browse open jobs</Link>
+                <Link href={JOBS_HREF}>View jobs</Link>
               </Button>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/65">
@@ -219,8 +219,8 @@ export default function HomePage() {
       <CtaBand
         title="Let's talk about your next hire — or your next role"
         body="Tell us what you need and a recruiter will follow up by email."
-        primary={{ label: "Contact us", href: "/contact" }}
-        secondary={{ label: "View open jobs", href: "/jobs" }}
+        primary={{ label: "Hire talent", href: HIRING_REQUEST_HREF }}
+        secondary={{ label: "View jobs", href: JOBS_HREF }}
       />
     </>
   );

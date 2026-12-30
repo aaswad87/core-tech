@@ -1,7 +1,7 @@
 import { CtaBand } from "@/components/marketing/cta-band";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Section } from "@/components/marketing/section";
-import { siteConfig } from "@/config/site";
+import { HIRING_REQUEST_HREF, JOBS_HREF, siteConfig } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
 import { photos } from "@/content/photos";
 
@@ -71,8 +71,8 @@ export default function AboutPage() {
       <CtaBand
         title="Work with CoreTech"
         body="Whether you're hiring or looking, we'd like to hear from you."
-        primary={{ label: "Contact us", href: "/contact" }}
-        secondary={{ label: "Our services", href: "/services" }}
+        primary={{ label: "Hire talent", href: HIRING_REQUEST_HREF }}
+        secondary={{ label: "View jobs", href: JOBS_HREF }}
       />
     </>
   );

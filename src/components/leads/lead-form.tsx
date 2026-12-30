@@ -1,11 +1,13 @@
 "use client";
 
+import { BriefcaseIcon } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { CheckboxField, InputField, SelectField, TextareaField } from "@/components/forms/fields";
 import { FormMessage } from "@/components/forms/form-message";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { HIRING_REQUEST_HREF } from "@/config/site";
 import { specialtyOptions } from "@/content/specialties";
 import { initialFormState } from "@/lib/forms";
 import { submitLead } from "@/lib/leads/actions";
@@ -25,6 +27,8 @@ export function LeadForm({ type, sourcePath, submitLabel, defaults, job }: LeadF
   const [state, action] = useActionState(submitLead, initialFormState);
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
+  // Tracks the contact-form topic so "I'm hiring" can point to the hiring request form.
+  const [topic, setTopic] = useState<string>(v.topic ?? defaults?.topic ?? "");
 
   if (state.status === "success") {
     return <FormMessage state={state} />;
@@ -55,7 +59,15 @@ export function LeadForm({ type, sourcePath, submitLabel, defaults, job }: LeadF
         <InputField name="phone" label="Phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={v.phone} error={e.phone} />
 
         {type === "contact" && (
-          <SelectField name="topic" label="Topic" required options={CONTACT_TOPICS} defaultValue={v.topic ?? defaults?.topic ?? ""} error={e.topic} />
+          <SelectField
+            name="topic"
+            label="Topic"
+            required
+            options={CONTACT_TOPICS}
+            defaultValue={v.topic ?? defaults?.topic ?? ""}
+            error={e.topic}
+            onChange={(event) => setTopic(event.currentTarget.value)}
+          />
         )}
 
         {type === "employer" && (
@@ -77,6 +89,19 @@ export function LeadForm({ type, sourcePath, submitLabel, defaults, job }: LeadF
           </>
         )}
       </div>
+
+      {type === "contact" && topic === "hiring" && (
+        <div role="status" className="flex items-start gap-3 rounded-lg border border-brand/30 bg-brand-50 px-4 py-3 text-sm text-ink">
+          <BriefcaseIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+          <p>
+            Hiring? The{" "}
+            <Link href={HIRING_REQUEST_HREF} className="font-semibold text-brand underline underline-offset-4">
+              hiring request form
+            </Link>{" "}
+            asks for the role, location and timeline, so we can start the search faster than from a general message.
+          </p>
+        </div>
+      )}
 
       <TextareaField
         name="message"

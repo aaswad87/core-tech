@@ -5,9 +5,10 @@ import { CtaBand } from "@/components/marketing/cta-band";
 import { PageHero } from "@/components/marketing/page-hero";
 import { Section } from "@/components/marketing/section";
 import { SpecialtyGrid } from "@/components/marketing/specialty-grid";
-import { getSpecialty, type SpecialtySlug, specialties } from "@/content/specialties";
+import { getSpecialty, specialties } from "@/content/specialties";
 import { pageMetadata } from "@/lib/seo";
 import { specialtyPhotos } from "@/content/photos";
+import { HIRING_REQUEST_HREF, JOBS_HREF } from "@/config/site";
 
 export const dynamicParams = false;
 
@@ -28,8 +29,6 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
 export default async function SpecialtyPage({ params }: PageProps<"/services/[slug]">) {
   const specialty = getSpecialty((await params).slug);
   if (!specialty) notFound();
-
-  const candidateSpecialty: SpecialtySlug = specialty.slug;
 
   return (
     <>
@@ -77,8 +76,8 @@ export default async function SpecialtyPage({ params }: PageProps<"/services/[sl
       <CtaBand
         title={`Hiring for ${specialty.name.toLowerCase()}, or working in it?`}
         body="Employers can submit a hiring request. Professionals can browse open jobs or tell us what they're looking for."
-        primary={{ label: "Submit a hiring request", href: "/employers#hiring-request" }}
-        secondary={{ label: "I'm a candidate", href: `/candidates?specialty=${candidateSpecialty}#talk-to-a-recruiter` }}
+        primary={{ label: "Hire talent", href: HIRING_REQUEST_HREF }}
+        secondary={{ label: "View jobs", href: JOBS_HREF }}
       />
 
       <Section eyebrow="More specialties" title="Other areas we recruit">

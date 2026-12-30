@@ -29,7 +29,14 @@ export function FieldShell({ name, label, required, hint, error, children }: She
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>
-        {label}
+        <span>
+          {label}
+          {required && (
+            <span aria-hidden="true" className="ml-0.5 text-destructive">
+              *
+            </span>
+          )}
+        </span>
         {!required && <span className="font-normal text-muted-foreground">(optional)</span>}
       </Label>
       {children({ id, describedBy })}

@@ -47,6 +47,11 @@ export const footerNav: NavGroup[] = [
   },
 ];
 
+/** Where every employer "Hire talent" / hiring-request link goes (the form on /employers). */
+export const HIRING_REQUEST_HREF = "/employers#hiring-request";
+/** Where every candidate "View jobs" link goes. */
+export const JOBS_HREF = "/jobs";
+
 export const siteConfig = {
   name: "CoreTech Recruiting",
   shortName: "CoreTech",
@@ -59,5 +64,10 @@ export const siteConfig = {
     info: "info@coretechrecruiting.com",
     sales: "sales@coretechrecruiting.com",
   },
+  /** Company LinkedIn page. Placeholder slug until the owner confirms the final one. */
+  linkedin: "https://www.linkedin.com/company/coretechrecruiting",
+  /** One-line summary of what we recruit for, shown in the footer. */
+  specialtiesLine:
+    "Network Engineering · Network Security · Palo Alto · Cisco · Infrastructure — contract, contract-to-hire, direct hire. Dallas–Fort Worth & remote nationwide.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, ""),
 } as const;

@@ -5,7 +5,7 @@ import { Container } from "@/components/layout/container";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { NavLink } from "@/components/layout/nav-link";
 import { Button } from "@/components/ui/button";
-import { mainNav, type NavItem } from "@/config/site";
+import { HIRING_REQUEST_HREF, mainNav, type NavItem } from "@/config/site";
 import { getSessionUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
 
@@ -48,7 +48,7 @@ export async function SiteHeader() {
             asChild
             className="hidden h-9 rounded-full bg-gradient-to-r from-brand-400 to-teal px-4 font-semibold text-night shadow-[0_0_24px_rgb(16_185_129/0.45)] transition-shadow hover:opacity-95 hover:shadow-[0_0_32px_rgb(163_230_53/0.55)] sm:inline-flex"
           >
-            <Link href="/employers#hiring-request">Hire talent</Link>
+            <Link href={HIRING_REQUEST_HREF}>Hire talent</Link>
           </Button>
           <MobileNav items={accountItem ? [...mainNav, accountItem] : mainNav} />
         </div>

@@ -5,6 +5,7 @@ import { Section } from "@/components/marketing/section";
 import { SpecialtyGrid } from "@/components/marketing/specialty-grid";
 import { pageMetadata } from "@/lib/seo";
 import { photos } from "@/content/photos";
+import { HIRING_REQUEST_HREF, JOBS_HREF } from "@/config/site";
 
 export const metadata = pageMetadata({
   title: "Services",
@@ -48,8 +49,8 @@ export default function ServicesPage() {
       <CtaBand
         title="Have a role to fill?"
         body="Share the details and a recruiter will follow up to plan the search."
-        primary={{ label: "Submit a hiring request", href: "/employers#hiring-request" }}
-        secondary={{ label: "Contact us", href: "/contact" }}
+        primary={{ label: "Hire talent", href: HIRING_REQUEST_HREF }}
+        secondary={{ label: "View jobs", href: JOBS_HREF }}
       />
     </>
   );

@@ -56,6 +56,12 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4.5mb",
     },
   },
+  async redirects() {
+    return [
+      // Short link for the employer hiring request form, which lives on /employers.
+      { source: "/employers/request", destination: "/employers#hiring-request", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
