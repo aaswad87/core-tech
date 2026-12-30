@@ -64,8 +64,8 @@ export const siteConfig = {
     info: "info@coretechrecruiting.com",
     sales: "sales@coretechrecruiting.com",
   },
-  /** Company LinkedIn page. Placeholder slug until the owner confirms the final one. */
-  linkedin: "https://www.linkedin.com/company/coretechrecruiting",
+  /** Company LinkedIn page (public address, confirmed by the owner 2026-12-30). */
+  linkedin: "https://www.linkedin.com/company/144315806/",
   /** One-line summary of what we recruit for, shown in the footer. */
   specialtiesLine:
     "Network Engineering · Network Security · Palo Alto · Cisco · Infrastructure — contract, contract-to-hire, direct hire. Dallas–Fort Worth & remote nationwide.",
